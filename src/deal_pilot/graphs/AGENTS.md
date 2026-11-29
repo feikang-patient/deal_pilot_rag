@@ -5,6 +5,7 @@
 - 本目录保存直接使用 LangGraph 状态、节点和边构建的普通图，不存放通过 LangChain `create_agent` 或 Deep Agents `create_deep_agent` 创建的 Agent 图；Agent 组装放在 `agents`。
 - 普通图可用于后台任务或其他确定流程，不要求具备 cron 调度。每个模块明确自身状态、节点和图导出。
 - 当前 `delete_old_trace.py:graph` 使用 `StateGraph` 导出 START → delete_old_trace → END，在 `langgraph.json` 以 `delete_old_trace` 注册，入口为 `deal_pilot.graphs.delete_old_trace:graph`。节点调用 `utils/cleanup_expired_traces.py`，状态返回 `submitted_count`。
+- `feishu_doc_index/graph.py:factory_with_trace` 在 `langgraph.json` 以 `feishu_doc_index` 注册；每次工厂调用创建独立的目录迭代器，分批扇出到单文档子图，完成版本比较、构树、加载、切片、写入和旧版本实体清理。统计、错误边界和当前流程限制见 `feishu_doc_index/AGENTS.md`。
 
 ## 当前清理图的删除范围与计数
 
@@ -24,4 +25,4 @@
 
 ## 验证方式
 
-当前没有专门的清理测试。可用替代客户端验证 UTC 截止时间、分页上限、去重、批次和异常传播；真实调用会删除数据，应使用隔离测试项目与可删除 fixture。不要为了检查图能否加载就直接调用节点，也不要把提交成功称为异步删除完成。
+当前没有专门的清理测试。可用替代客户端验证 UTC 截止时间、分页上限、去重、批次和异常传播；真实调用会删除数据，应使用隔离测试项目与可删除 fixture。不要为了检查图能否加载就直接调用节点，也不要把提交成功称为异步删除完成。飞书索引图的验证边界见其下级指令，不能用清理图的检查代替。
