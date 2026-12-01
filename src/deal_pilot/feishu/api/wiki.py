@@ -4,26 +4,11 @@ from collections import deque
 from collections.abc import AsyncIterator
 from urllib.parse import quote
 
-from lark_oapi.api.wiki.v2 import (
-    GetNodeSpaceRequest,
-    GetSpaceRequest,
-    ListSpaceNodeRequest,
-    ListSpaceRequest,
-)
+from lark_oapi.api.wiki.v2 import GetNodeSpaceRequest, GetSpaceRequest, ListSpaceNodeRequest, ListSpaceRequest
 from pydantic import JsonValue
 
-from deal_pilot.feishu.api._client import (
-    iter_items,
-    object_value,
-    resource_id,
-    sdk_call,
-    wiki_client,
-)
-from deal_pilot.feishu.api.errors import (
-    FeishuAPIError,
-    FeishuResponseError,
-    UnsupportedWikiNodeTypeError,
-)
+from deal_pilot.feishu.api._client import iter_items, object_value, resource_id, sdk_call, wiki_client
+from deal_pilot.feishu.api.errors import FeishuAPIError, FeishuResponseError, UnsupportedWikiNodeTypeError
 from deal_pilot.feishu.api.models import WikiNode, WikiSpace
 
 
@@ -34,13 +19,11 @@ def _wiki_node(data: dict[str, JsonValue]) -> WikiNode:
     if not isinstance(token, str) or not token:
         raise FeishuResponseError("飞书节点响应缺少有效的 node_token")
     node_token = quote(resource_id(token, "响应 node_token"), safe="")
-    return WikiNode.model_validate(
-        {
-            **data,
-            "url": f"https://www.feishu.cn/wiki/{node_token}",
-            "parent_node_token": data.get("parent_node_token") or None,
-        }
-    )
+    return WikiNode.model_validate({
+        **data,
+        "url": f"https://www.feishu.cn/wiki/{node_token}",
+        "parent_node_token": data.get("parent_node_token") or None,
+    })
 
 
 class WikiAPI:
@@ -103,9 +86,7 @@ class WikiAPI:
         """
         resource_id(node_token, "node_token")
         api = wiki_client()
-        request = (
-            GetNodeSpaceRequest.builder().token(node_token).obj_type("wiki").build()
-        )
+        request = GetNodeSpaceRequest.builder().token(node_token).obj_type("wiki").build()
         try:
             data = await sdk_call(lambda: api.space.get_node(request))
         except FeishuAPIError as error:
@@ -130,12 +111,7 @@ class WikiAPI:
             指定父节点下的全部直接子节点；空目录返回空列表。
             任一页读取失败应抛出异常，不返回部分列表。
         """
-        return [
-            node
-            async for node in self._iter_nodes(
-                space_id, parent_node_token=parent_node_token
-            )
-        ]
+        return [node async for node in self._iter_nodes(space_id, parent_node_token=parent_node_token)]
 
     async def _iter_nodes(
         self,
@@ -180,9 +156,7 @@ class WikiAPI:
             parents: deque[str | None] = deque([None])
             while parents:
                 parent = parents.popleft()
-                async for node in self._iter_nodes(
-                    space.space_id, parent_node_token=parent
-                ):
+                async for node in self._iter_nodes(space.space_id, parent_node_token=parent):
                     key = (node.space_id, node.node_token)
                     if key in seen:
                         continue

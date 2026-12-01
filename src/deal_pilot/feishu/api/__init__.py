@@ -2,7 +2,7 @@
 
 from deal_pilot.feishu.api.docx import DocxAPI
 from deal_pilot.feishu.api.image import ImageAPI
-from deal_pilot.feishu.api.publish import PublishAPI
+from deal_pilot.feishu.api.message import MessageAPI
 from deal_pilot.feishu.api.wiki import WikiAPI
 
-__all__ = ["WikiAPI", "DocxAPI", "ImageAPI", "PublishAPI"]
+__all__ = ["WikiAPI", "DocxAPI", "ImageAPI", "MessageAPI"]
