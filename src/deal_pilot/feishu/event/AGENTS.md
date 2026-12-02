@@ -24,7 +24,7 @@
 - `unregister` 返回是否移除，不取消已提交任务。单例不提供上下文管理接口，函数返回或局部变量离开作用域不关闭监听。
 - `close(timeout=5.0)` 关闭监听进程、接收线程及新任务提交，可重复调用；不等待或取消已经提交的业务任务，线程池排队任务也继续执行。线程池以 `shutdown(wait=False, cancel_futures=False)` 停止新提交，工作线程由标准库在已有任务结束后回收。关闭后单例不再启动。异步路径用 `asyncio.to_thread` 隔离监听资源关闭等待；普通脚本须在 __main__ 保护内启动。
 - `error` / `raise_if_failed` 暴露监听进程、IPC 及接收线程内的回调提交失败，任务内部异常不转为监听器故障。异步函数的目标循环停止/关闭时，接收线程提交失败会记录监听错误，不另建循环；同步包装函数返回 awaitable 后的提交发生在线程池中，该路径失败不会被接收线程记录。监听错误日志不输出正文、凭据或 SDK 原始错误文本。`is_alive` 仅表示本地存活。
-- 飞书订阅和权限由应用侧配置，本地注册不更改远程配置。本模块不自行接入生命周期；项目由 `app/main.py` 的 lifespan 调用 `event/listener.py:start_feishu_events()` 注册回调并启动监听，退出时在 finally 中通过 asyncio.to_thread 调用 cancel_feishu_events() 关闭监听器；未接入 Agent 或索引流程。
+- 飞书订阅和权限由应用侧配置，本地注册不更改远程配置。本模块不自行接入生命周期；项目由 `app/main.py` 的 lifespan 调用 `event/listener.py:start_feishu_events()` 注册回调并启动监听，退出时在 finally 中通过 asyncio.to_thread 调用 cancel_feishu_events() 关闭监听器；Agent 调用位于上层 event/message/reply.py，本模块不承担 Agent 或索引编排。
 
 ## 方案与 SDK 边界
 
