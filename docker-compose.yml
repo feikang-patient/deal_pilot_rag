@@ -148,7 +148,7 @@ services:
       - langfuse_postgres_data:/var/lib/postgresql/data
 
   litellm:
-    image: litellm/litellm-database:v1.101.0
+    image: litellm/litellm-database:v1.106.4
     restart: always
     command: ["--config", "/app/config.yaml", "--port", "4000"]
     ports:
